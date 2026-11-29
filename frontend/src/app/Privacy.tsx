@@ -9,7 +9,7 @@ export function ownBrowserData(id:number){
  return Object.fromEntries(Object.entries(localStorage).filter(([key])=>exact.includes(key)||prefixes.some(prefix=>key.startsWith(prefix))));
 }
 export function clearBrowserData(id:number){for(const key of Object.keys(ownBrowserData(id)))localStorage.removeItem(key);}
-export function ResearchFooter(){return <footer className="px-8 py-3 text-center text-xs text-gray-500">Bachelorarbeitsprojekt · Kein offizielles Angebot der OTH Regensburg. <nav aria-label="Rechtliche Informationen" className="inline-flex gap-3 ml-2"><a className="underline text-blue-700" href="/impressum">Impressum</a><a className="underline text-blue-700" href="/datenschutz">Datenschutz & Projektinformation</a></nav></footer>;}
+export function ResearchFooter(){return <footer className="px-8 py-2 text-center text-xs text-gray-500">Bachelorarbeitsprojekt · Kein offizielles Angebot der OTH Regensburg. <nav aria-label="Rechtliche Informationen" className="inline-flex gap-3 ml-2"><a className="underline text-blue-700" href="/impressum">Impressum</a><a className="underline text-blue-700" href="/datenschutz">Datenschutz & Projektinformation</a></nav></footer>;}
 export function usePrivacyNotice(){
  const[info,setInfo]=useState(empty),[loading,setLoading]=useState(true),[error,setError]=useState('');
  useEffect(()=>{const c=new AbortController();request<Notice>('/privacy',{signal:c.signal}).then(value=>{if(!c.signal.aborted)setInfo({...empty,...value});}).catch(()=>{if(!c.signal.aborted)setError('Die aktuellen Angaben konnten nicht geladen werden. Bitte später erneut versuchen.');}).finally(()=>{if(!c.signal.aborted)setLoading(false);});return()=>c.abort();},[]);
