@@ -15,6 +15,20 @@ test('three messages stay visible and further advice expands the page without an
  await panel.locator('summary').filter({hasText:'Weitere Hinweise'}).click();
  await expect(extra).not.toBeVisible();expect((await panel.boundingBox())!.height).toBeCloseTo(before,0);
 });
+test('long advice expands and collapses without losing its full text or module action',async({page})=>{
+ const module={...course('LONG',5),status:'failed',open_exam_count:4,exam_history:[1,2,3,4].map(n=>({code:`EX${n}`,attempt:1,status:'NB',title:`Exam ${n}`,grade:5,ects:0,released_on:null}))};
+ await page.route('**/api/imports',r=>r.fulfill({json:[]}));
+ await page.route('**/api/programs/wi/examples/*',r=>r.fulfill({json:{import_id:null,program:'WI',supported:true,official_credits:0,official_grade:null,example_scenario:'open',unmatched_groups:[],stages:[{id:'abschnitt_1',title:'Abschnitt 1',modules:[module]}]}}));
+ await page.goto('/?example=open');
+ const panel=page.getByRole('heading',{name:'Nächste Schritte',exact:true}).locator('../..');
+ const before=(await panel.boundingBox())!.height;
+ await panel.getByRole('button',{name:'Mehr lesen',exact:true}).first().click();
+ await expect(panel.getByRole('button',{name:'Weniger anzeigen',exact:true})).toBeVisible();
+ expect((await panel.boundingBox())!.height).toBeGreaterThan(before);
+ await panel.getByRole('button',{name:'Weniger anzeigen',exact:true}).click();
+ await panel.getByRole('button',{name:'Modul ansehen',exact:true}).first().click();
+ await expect(page.getByRole('dialog').getByRole('heading',{name:'LONG',exact:true})).toBeVisible();
+});
 test('next steps recalculate load, retake priority and practice forecast when a flexible module is removed',async({page})=>{
  await page.clock.setFixedTime(new Date('2026-11-12T10:00:00Z'));
  const repeat={...course('ST',5),status:'failed',open_exam_count:1,exam_history:[{code:'ST',attempt:1,status:'NB',title:'Statistik',grade:5,ects:0,released_on:'01.08.2026'}]};

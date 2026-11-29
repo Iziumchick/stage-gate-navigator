@@ -180,9 +180,9 @@ test('approved postponement keeps an open-module action both before and after vo
  await show(page,failed);const dialog=page.getByRole('dialog');
  await page.getByLabel('Module in aktuelles Semester ziehen').getByRole('button',{name:/^Statistik Prüfungswiederholung/}).click();
  await dialog.locator('summary').filter({hasText:'Verschiebung & Entfernen aus dem Semester'}).click();await dialog.getByLabel('Ich habe die Bestätigung erhalten',{exact:false}).check();await dialog.getByRole('button',{name:'Aus aktuellem Semester entfernen',exact:true}).click();
- const note=page.getByText('Bestätigte Verschiebung für dieses Semester hinterlegt.',{exact:true}).locator('..');
+ const note=page.getByText('Bestätigte Verschiebung für dieses Semester hinterlegt.',{exact:true}).locator('xpath=ancestor::li[1]');
  await note.getByRole('button',{name:'Modul ansehen',exact:true}).click();await expect(dialog.getByRole('heading',{name:'Statistik',exact:true})).toBeVisible();
  await dialog.getByRole('button',{name:'Zum aktuellen Semester hinzufügen',exact:true}).click();await page.getByRole('button',{name:'Details schließen'}).click();
  const voluntary=page.getByText('Bestätigte Verschiebung für dieses Semester hinterlegt. Das Modul ist trotzdem freiwillig eingeplant.',{exact:true});await expect(voluntary).toBeVisible();
- await voluntary.locator('..').getByRole('button',{name:'Modul ansehen',exact:true}).click();await expect(dialog.getByRole('heading',{name:'Statistik',exact:true})).toBeVisible();
+ await voluntary.locator('xpath=ancestor::li[1]').getByRole('button',{name:'Modul ansehen',exact:true}).click();await expect(dialog.getByRole('heading',{name:'Statistik',exact:true})).toBeVisible();
 });
