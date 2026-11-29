@@ -59,8 +59,8 @@ export function LoginPage({ onContinue }: { onContinue: (user: AuthUser) => void
     </main><ResearchFooter/>{privacyOpen&&<PrivacyDialog onClose={()=>setPrivacyOpen(false)}/>}
   </div>;
 }
-export function Brand() {
-  return <div className="flex items-center gap-3"><div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center"><GraduationCap size={24} className="text-white" /></div><span className="font-medium">Study Navigator <span className="text-gray-400 font-normal">/ Forschungsprototyp</span></span></div>;
+export function Brand({ large = false }: { large?: boolean }) {
+  return <div className="flex items-center gap-3"><div className={`${large ? 'w-12 h-12' : 'w-10 h-10'} bg-blue-600 rounded-lg flex items-center justify-center`}><GraduationCap size={large ? 28 : 24} className="text-white" /></div><span className={large ? 'text-xl font-medium' : 'font-medium'}>Study Navigator <span className={`text-gray-400 font-normal ${large ? 'text-base' : ''}`}>/ Forschungsprototyp</span></span></div>;
 }
 export function WelcomeDashboard({ name, profile, uploading, onUpload, onSave, onManual }: { name: string; profile: StudyProfile | null; uploading: boolean; onUpload: (file: File, profile: StudyProfile) => void; onSave: (profile: StudyProfile, showCatalog?: boolean) => void; onManual: () => void }) {
   const [program, setProgram] = useState(profile?.program || '');
