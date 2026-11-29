@@ -50,7 +50,7 @@ export function GuestDemo() {
     startTerm: data.example_start_term!, referenceTerm: data.example_term,
   } : null;
   return <div className="min-h-screen min-w-[1280px] bg-gray-50">
-    <header className="bg-white border-t-8 border-t-gray-100 border-b border-b-gray-200">
+    <header className="bg-white border-b border-gray-200">
       <div className="max-w-[1920px] mx-auto px-8 py-5 flex items-center justify-between gap-8">
         <div className="space-y-1"><Brand/><div className="flex items-center gap-3 text-xs text-gray-500"><InfoPopover label="Demonstrationshinweis" trigger={<span className="text-blue-700">Demoversion · Info</span>}><p>Ergebnisse, Stundenplan und Kursbeschreibungen sind fiktive Beispiele. Namen und Zuständigkeiten sind Platzhalter. Keine persönlichen Leistungsdaten. Deine Änderungen bleiben nur in diesem Browser.</p></InfoPopover>{profile&&<InfoPopover label="Studieninformationen" trigger={<span>Start {profile.startTerm} · {profile.referenceTerm}</span>}><p>{data?.spo_version}</p><p>Die SPO gehört zum Beispiel; dein persönliches Studienprofil wird nicht verändert.</p></InfoPopover>}</div></div>
         <div className="min-w-0 flex-1 max-w-lg"><label htmlFor="demo-scenario" className="text-xs text-gray-500 block mb-1">Demonstration · Beispiel auswählen</label><select id="demo-scenario" className="form-input" value={scenario} onChange={event => setScenario(event.target.value)}>{examples.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></div>
