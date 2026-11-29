@@ -1,5 +1,5 @@
 import { AttemptHistory } from './AttemptHistory';
-import { useEffect, useState, type ReactNode, type DragEventHandler } from 'react';
+import { Children, useEffect, useState, type ReactNode, type DragEventHandler } from 'react';
 import { Activity, Calendar, Check, CheckSquare, Lock, GripVertical, X, CalendarX } from 'lucide-react';
 import { moduleRetakes, openRepeats, canRemoveRepeat } from './retakes';
 import { RetakeDetails } from './RetakeDetails';
@@ -19,8 +19,12 @@ const milestoneGroups = [
   { title:'Bachelorarbeit & Seminar', ids:['wi.req.bachelorarbeit','wi.req.bachelorseminar'] },
 ];
 export const canPlanModule = (m:DashboardModule) => m.status !== 'passed' && (m.planning ? m.planning.status === 'available' : openRepeats(m).length ? openRepeats(m).some(r=>r.attempt<=2) : m.admission?.status === 'available' && (m.semester_offered !== false || !!m.details?.aw_components?.length));
-function Panel({ title, icon, children, indicator, dropHandlers, bounded=false }: { dropHandlers?:{onDragOver:DragEventHandler<HTMLElement>;onDrop:DragEventHandler<HTMLElement>}; bounded?:boolean; title: string; icon: ReactNode; children: ReactNode; indicator?:ReactNode }) {
-  return <section aria-label={dropHandlers?'Module in aktuelles Semester ziehen':undefined} {...dropHandlers} className={`bg-white rounded-xl border border-gray-200 p-3 min-w-0 ${bounded?'flex flex-col max-h-[clamp(280px,30vh,360px)]':''}`}><div className="flex shrink-0 items-center gap-2 mb-2"><h2 className="text-xl flex items-center gap-2">{icon}{title}</h2><div className="ml-auto">{indicator}</div></div>{bounded?<div className="min-h-0 overflow-y-auto pr-1" tabIndex={0} role="region" aria-label={`${title} · Inhalt`}>{children}</div>:children}</section>;
+function Panel({ title, icon, children, indicator, dropHandlers }: { dropHandlers?:{onDragOver:DragEventHandler<HTMLElement>;onDrop:DragEventHandler<HTMLElement>}; title: string; icon: ReactNode; children: ReactNode; indicator?:ReactNode }) {
+  return <section aria-label={dropHandlers?'Module in aktuelles Semester ziehen':undefined} {...dropHandlers} className="bg-white rounded-xl border border-gray-200 p-4 min-w-0"><div className="flex shrink-0 items-center gap-2 mb-4"><h2 className="text-xl flex items-center gap-2">{icon}{title}</h2><div className="ml-auto">{indicator}</div></div>{children}</section>;
+}
+function NextSteps({children}:{children:ReactNode}) {
+  const messages=Children.toArray(children);
+  return <ul className="space-y-3 text-sm leading-relaxed text-gray-700">{messages.slice(0,3)}{messages.length>3&&<li><details><summary className="cursor-pointer text-blue-700">Weitere Hinweise ({messages.length-3})</summary><ul className="space-y-3 mt-3">{messages.slice(3)}</ul></details></li>}</ul>;
 }
 function Source({ group }: { group: SourceGroup }) {
   return <div className="border rounded p-3 text-sm"><p className="font-medium">{group.requirement_title}</p><p className="text-gray-600">{number(group.requirement_meta?.ects ?? null)} ECTS · Note {group.requirement_meta?.grade_val?.replace('.',',') ?? '—'}</p>{group.subs?.map((sub, i) => <p key={i} className="mt-2">{sub.title} · {number(sub.ects)} ECTS · {sub.grade_val?.replace('.',',') ?? 'ohne Note'}</p>)}</div>;
@@ -132,10 +136,10 @@ export function LiveDashboard({ data, profile, ownerKey = 'demo' }: { ownerKey?:
     <div className="grid grid-cols-3 gap-4 mb-4">
       <Panel title="Mein Status" icon={<Activity size={20}/>} indicator={profile&&<PaceSignal key={`${ownerKey}:${data.curriculum_edition}:${profile.startTerm}`} data={data} profile={profile}/>}>
         <dl className="grid grid-cols-2 gap-4"><div><dt className="text-sm text-gray-500">ECTS</dt><dd className="text-2xl mt-1" data-testid="official-credits">{number(data.official_credits)}{data.supported?' / 210':''}</dd></div><div><dt className="text-sm text-gray-500">Durchschnittsnote</dt><dd className="text-2xl mt-1" data-testid="official-grade">{number(data.official_grade)}</dd></div></dl>
-        {data.supported && data.official_credits!==null && <progress className="w-full h-2 mt-2 accent-green-500" max={210} value={data.official_credits} aria-label="ECTS aus der PDF"/>}
-        <p className="text-sm text-gray-600 mt-1">{passed} von {modules.length} abgeschlossen · {modules.length-passed} offen</p><MilestoneChecklist data={data}/>
+        {data.supported && data.official_credits!==null && <progress className="w-full h-2 mt-4 accent-green-500" max={210} value={data.official_credits} aria-label="ECTS aus der PDF"/>}
+        <p className="text-sm text-gray-600 mt-3">{passed} von {modules.length} abgeschlossen · {modules.length-passed} offen</p><MilestoneChecklist data={data}/>
       </Panel>
-      <Panel bounded title="Aktuelles Semester" icon={<Calendar size={20}/>} indicator={workloadIndicator} dropHandlers={{onDragOver:e=>{if(e.dataTransfer.types.includes('application/x-study-module'))e.preventDefault();},onDrop:e=>{if(!e.dataTransfer.types.includes('application/x-study-module'))return;e.preventDefault();const raw=e.dataTransfer.getData('application/x-study-module');try{const ids=JSON.parse(raw);if(Array.isArray(ids)&&ids.every(id=>typeof id==='string'))dropModules(ids);}catch{dropModules([raw]);}}}}>
+      <Panel title="Aktuelles Semester" icon={<Calendar size={20}/>} indicator={workloadIndicator} dropHandlers={{onDragOver:e=>{if(e.dataTransfer.types.includes('application/x-study-module'))e.preventDefault();},onDrop:e=>{if(!e.dataTransfer.types.includes('application/x-study-module'))return;e.preventDefault();const raw=e.dataTransfer.getData('application/x-study-module');try{const ids=JSON.parse(raw);if(Array.isArray(ids)&&ids.every(id=>typeof id==='string'))dropModules(ids);}catch{dropModules([raw]);}}}}>
         <div className="min-h-32">
           <p className="text-sm text-gray-500 mb-3">{term}</p>
           {outdatedPlan && <p className="text-xs text-amber-800 mb-3">Für einen geplanten Eintrag fehlt eine Bestätigung oder ein aktuelles Angebot. Die Modulkarte zeigt die erforderlichen Angaben.</p>}
@@ -148,13 +152,13 @@ export function LiveDashboard({ data, profile, ownerKey = 'demo' }: { ownerKey?:
           {planMessage && <p role="status" className="text-xs text-blue-800 mt-3">{planMessage}</p>}
         </div>
       </Panel>
-      <Panel bounded title="Nächste Schritte" icon={<CheckSquare size={20}/>}><ul className="space-y-2 text-sm leading-snug text-gray-700">
+      <Panel title="Nächste Schritte" icon={<CheckSquare size={20}/>}><NextSteps>
         {failures.map(m=><li key={m.id} className="rounded bg-orange-50 p-3 text-orange-900"><span className="font-medium">{m.short_title}: </span>{(retakes.get(m.id)||[]).length?(retakes.get(m.id)||[]).map(r=><span key={r.key} className="block mt-1">{r.state==='unknown'?'Das Veröffentlichungsdatum fehlt. HISinOne kann hier helfen, den Wiederholungsstatus zu klären.':r.state==='review'?'Eine weitere Wiederholung erfordert eine Klärung mit dem Prüfungsamt.':r.state==='later'?`Die Wiederholung ist für ${r.targetTerm} vorgesehen und noch nicht automatisch eingeplant.`:r.deferralApproved?(planned.includes(m)?'Bestätigte Verschiebung für dieses Semester hinterlegt. Das Modul ist trotzdem freiwillig eingeplant.':'Bestätigte Verschiebung für dieses Semester hinterlegt.'):planned.includes(m)?'Pflichtwiederholung im Semesterplan. Die Prüfungsanmeldung erfolgt separat.':'Für dieses Semester ist eine Pflichtwiederholung vorgesehen. Die Prüfungsanmeldung erfolgt separat.'}{r.noCourse?' Ein Blick auf das Lehrangebot und die Möglichkeit eines Antrags auf Verschiebung könnte hilfreich sein.':''}</span>):'Bei offenen negativen Ergebnissen bietet HISinOne Informationen zur nächsten Prüfungsanmeldung.'}<button type="button" className="block text-blue-700 underline mt-2" onClick={()=>openModule(m)}>Modul ansehen</button></li>)}
-        {hints.slice(0,3).map(h=><li key={h.id} className={`rounded-lg p-3 ${h.tone==='warning'?'bg-amber-50 text-amber-950':h.tone==='success'?'bg-green-50 text-green-950':'bg-gray-50'}`}><p className="font-medium">{h.title}</p><p className="mt-2">{h.text}</p>{h.moduleId&&<button type="button" className="text-blue-700 underline mt-2" onClick={()=>{const m=modules.find(m=>m.id===h.moduleId);if(m)openModule(m);}}>Modul ansehen</button>}</li>)}
-        {hints.length>3&&<li><details><summary className="cursor-pointer text-gray-500">Weitere Hinweise ({hints.length-3})</summary><ul className="space-y-4 mt-3">{hints.slice(3).map(h=><li key={h.id}><p className="font-medium">{h.title}</p><p className="mt-1">{h.text}</p>{h.moduleId&&<button type="button" className="text-blue-700 underline mt-1" onClick={()=>{const m=modules.find(m=>m.id===h.moduleId);if(m)openModule(m);}}>Modul ansehen</button>}</li>)}</ul></details></li>}
+        {hints.map(h=><li key={h.id} className={`rounded-lg p-3 ${h.tone==='warning'?'bg-amber-50 text-amber-950':h.tone==='success'?'bg-green-50 text-green-950':'bg-gray-50'}`}><p className="font-medium">{h.title}</p><p className="mt-2">{h.text}</p>{h.moduleId&&<button type="button" className="text-blue-700 underline mt-2" onClick={()=>{const m=modules.find(m=>m.id===h.moduleId);if(m)openModule(m);}}>Modul ansehen</button>}</li>)}
+
         {!!data.unmatched_groups.length && <li>{data.unmatched_groups.length} Nachweise lassen sich noch keinem Modul zuordnen. Die Details dazu stehen unten.</li>}
         {!!planned.length && <li>Für eingeplante Module die erforderliche Anmeldung separat erledigen.</li>}
-      </ul></Panel>
+      </NextSteps></Panel>
     </div>
     {!data.supported ? <p className="bg-amber-50 border rounded p-4">Für diesen Studiengang ist noch kein Studienplan hinterlegt.</p> : <>
       <section className="bg-white rounded-xl border border-gray-200 p-4 grid grid-cols-3 gap-5" aria-label="Studienplan nach Abschnitten">{shownStages.map(stage=><section key={stage.id} data-testid={`study-stage-${stage.id}`} className={stage.modules.length>0&&stage.modules.every(m=>m.status==='passed')?'bg-green-50 rounded-xl p-3 -m-3 border border-green-200':''}>

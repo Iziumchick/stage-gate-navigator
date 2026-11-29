@@ -1,5 +1,20 @@
 import {test,expect} from './fixtures';
 const course=(id:string,ects:number,details:any={})=>({id,title:id,short_title:id,required_ects:ects,actual_ects:null,grade:null,status:'unknown',source:null,completion_rule:'single',admission:{status:'available',reason:'OK'},semester_offered:true,details});
+test('three messages stay visible and further advice expands the page without an internal scrollbar',async({page})=>{
+ const modules=['A','B','C','D'].map(id=>({...course(id,5),status:'failed',open_exam_count:1}));
+ await page.route('**/api/imports',r=>r.fulfill({json:[]}));
+ await page.route('**/api/programs/wi/examples/*',r=>r.fulfill({json:{import_id:null,program:'WI',supported:true,official_credits:0,official_grade:null,example_scenario:'open',unmatched_groups:[],stages:[{id:'abschnitt_1',title:'Abschnitt 1',modules}]}}));
+ await page.goto('/?example=open');
+ const panel=page.getByRole('heading',{name:'Nächste Schritte',exact:true}).locator('../..');
+ const extra=panel.getByText('D:',{exact:true});
+ await expect(panel.getByText('C:',{exact:true})).toBeVisible();await expect(extra).not.toBeVisible();
+ const before=(await panel.boundingBox())!.height;
+ await panel.locator('summary').filter({hasText:'Weitere Hinweise'}).click();
+ await expect(extra).toBeVisible();expect((await panel.boundingBox())!.height).toBeGreaterThan(before);
+ await expect(panel.locator('[class*="overflow-y-auto"]')).toHaveCount(0);
+ await panel.locator('summary').filter({hasText:'Weitere Hinweise'}).click();
+ await expect(extra).not.toBeVisible();expect((await panel.boundingBox())!.height).toBeCloseTo(before,0);
+});
 test('next steps recalculate load, retake priority and practice forecast when a flexible module is removed',async({page})=>{
  await page.clock.setFixedTime(new Date('2026-11-12T10:00:00Z'));
  const repeat={...course('ST',5),status:'failed',open_exam_count:1,exam_history:[{code:'ST',attempt:1,status:'NB',title:'Statistik',grade:5,ects:0,released_on:'01.08.2026'}]};
