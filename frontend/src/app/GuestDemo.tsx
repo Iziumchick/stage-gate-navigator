@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
+import { ArrowLeft, RotateCcw } from 'lucide-react';
 import { Brand, type StudyProfile } from './FirstVisit';
 import { LiveDashboard } from './LiveDashboard';
 import { InfoPopover } from './InfoPopover';
@@ -51,19 +51,12 @@ export function GuestDemo() {
   } : null;
   return <div className="min-h-screen min-w-[1280px] bg-gray-50">
     <header className="bg-white border-b border-gray-200">
-      <div className="max-w-[1920px] mx-auto px-8 py-5 flex items-center justify-between gap-8">
-        <Brand/>
+      <div className="max-w-[1920px] mx-auto px-8 py-3 flex items-center justify-between gap-8">
+        <div className="space-y-1"><Brand/><div className="flex items-center gap-3 text-xs text-gray-500"><InfoPopover label="Demonstrationshinweis" trigger={<span className="text-blue-700">Demoversion · Info</span>}><p>Ergebnisse, Stundenplan und Kursbeschreibungen sind fiktive Beispiele. Namen und Zuständigkeiten sind Platzhalter. Keine persönlichen Leistungsdaten. Deine Änderungen bleiben nur in diesem Browser.</p></InfoPopover>{profile&&<InfoPopover label="Studieninformationen" trigger={<span>Start {profile.startTerm} · {profile.referenceTerm}</span>}><p>{data?.spo_version}</p><p>Die SPO gehört zum Beispiel; dein persönliches Studienprofil wird nicht verändert.</p></InfoPopover>}</div></div>
         <div className="min-w-0 flex-1 max-w-lg"><label htmlFor="demo-scenario" className="text-xs text-gray-500 block mb-1">Demonstration · Beispiel auswählen</label><select id="demo-scenario" className="form-input" value={scenario} onChange={event => setScenario(event.target.value)}>{examples.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></div>
-        <div className="flex gap-3"><button className="action-button" onClick={reset}><RotateCcw size={16}/>Beispiel zurücksetzen</button><a href="/" className="action-button"><ArrowLeft size={16}/>Zur Anmeldung</a></div>
+        <div className="flex gap-3"><button className="action-button" onClick={reset}><RotateCcw size={16}/>Beispiel zurücksetzen</button><a href="/" className="action-button">Eigene Leistungen</a><a href="/" className="action-button"><ArrowLeft size={16}/>Zur Anmeldung</a></div>
       </div>
     </header>
-    <section className="max-w-[1920px] mx-auto px-8 pt-5" aria-label="Demonstrationshinweis">
-      <div className="rounded-xl border border-blue-200 bg-blue-50 px-5 py-4 flex justify-between gap-8 items-center">
-        <div><p className="font-medium text-blue-950">Demodaten · Keine persönlichen Leistungsdaten</p><p className="text-sm text-blue-900 mt-1">Ergebnisse, Stundenplan und Kursbeschreibungen sind fiktive Beispiele. Namen und Zuständigkeiten in den Beschreibungen sind Platzhalter, keine offiziellen Angaben. Deine Änderungen bleiben nur in diesem Browser und getrennt von einem persönlichen Konto.</p></div>
-        <a href="/" className="action-button bg-white whitespace-nowrap">Eigene Leistungen ansehen<ArrowRight size={16}/></a>
-      </div>
-      {profile && <div className="text-sm text-gray-500 mt-4"><InfoPopover label="Studieninformationen" trigger={<>Beispielsemester {profile.referenceTerm} · Start {profile.startTerm}</>}><p>{data?.spo_version}</p><p className="mt-2">Die SPO gehört zum ausgewählten Beispiel. Ein persönliches Studienprofil wird nicht verändert.</p></InfoPopover></div>}
-    </section>
     {error ? <div role="alert" className="px-8 py-6 text-red-700">{error}<button className="action-button ml-4" onClick={() => setRevision(value => value + 1)}>Erneut versuchen</button></div> : data ? <LiveDashboard key={`${scenario}:${revision}`} data={data} profile={profile} ownerKey={`guest-demo:${scenario}`}/> : <p role="status" className="p-8 text-gray-600">Beispiel wird geladen …</p>}
     <ResearchFooter/>
   </div>;

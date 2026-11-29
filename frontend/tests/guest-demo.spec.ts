@@ -19,7 +19,9 @@ test('login offers five anonymous scenarios without requesting accounts, imports
   await page.getByRole('link',{name:'Demo ohne Anmeldung ansehen'}).click();
   await expect(page.getByTestId('official-credits')).toHaveText('0 / 210');
   await expect(page.getByLabel('Demonstration · Beispiel auswählen').locator('option')).toHaveCount(5);
-  await expect(page.getByRole('region',{name:'Demonstrationshinweis'})).toContainText('Keine persönlichen Leistungsdaten');
+  await page.getByRole('group',{name:'Demonstrationshinweis'}).locator('summary').click();
+  await expect(page.getByRole('group',{name:'Demonstrationshinweis'})).toContainText('Keine persönlichen Leistungsdaten');
+  await page.getByRole('group',{name:'Demonstrationshinweis'}).locator('summary').click();
   await expect(page.locator('input[type=file]')).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Studienangaben bearbeiten',exact:true})).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Datenschutz & Daten',exact:true})).toHaveCount(0);
@@ -67,7 +69,7 @@ test('leaving the demo returns to a real account without transferring a scenario
   await page.route('**/api/imports',r => r.fulfill({json:[]}));
   await page.goto('/?demo=thesis');
   await expect(page.getByTestId('official-credits')).toBeVisible();
-  await page.getByRole('link',{name:'Eigene Leistungen ansehen',exact:true}).click();
+  await page.getByRole('link',{name:'Eigene Leistungen',exact:true}).click();
   await expect(page.getByTestId('personal-report-owner')).toContainText('Sergii');
   await expect(page.getByRole('heading',{name:'Füge dein Studium hinzu',exact:true})).toBeVisible();
   await expect(page.locator('#import-select option[value^="example:"]')).toHaveCount(0);

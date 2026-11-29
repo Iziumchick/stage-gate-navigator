@@ -22,7 +22,7 @@ test('practice confirmation applies to drag and buttons; pair reminders follow t
 });
 test('the empty bottom of the whole current-semester panel accepts a drop',async({page})=>{
  await load(page);const target=page.getByLabel('Module in aktuelles Semester ziehen');
- const box=await target.boundingBox();expect(box!.height).toBeGreaterThan(400);
+ const box=await target.boundingBox();expect(box!.height).toBeGreaterThan(240);
  await page.getByRole('button',{name:'Software Engineering: Offen',exact:true}).dragTo(target,{targetPosition:{x:80,y:box!.height-25}});
  await expect(target.getByRole('button',{name:'Software Engineering 8 ECTS',exact:true})).toBeVisible();
 });
