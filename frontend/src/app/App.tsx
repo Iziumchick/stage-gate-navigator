@@ -172,8 +172,8 @@ function DashboardWorkspace({ user, name, onLogout,onUserChanged,onDeleted }: { 
   const uploadedDate=uploadTime&&!Number.isNaN(uploadTime.getTime())?uploadTime.toLocaleString('de-DE',{timeZone:'Europe/Berlin',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):null;
   return (
     <div className="min-h-screen bg-gray-50 min-w-[1280px]">
-      <header className="bg-white border-b border-gray-200">
-        <div className="max-w-[1920px] mx-auto px-8 py-3 flex items-center justify-between gap-6">
+      <header className="bg-white border-t-8 border-t-gray-100 border-b border-b-gray-200">
+        <div className="max-w-[1920px] mx-auto px-8 py-5 flex items-center justify-between gap-6">
           <div className="flex items-center gap-3"><div className="w-10 h-10 bg-blue-600 rounded flex items-center justify-center"><GraduationCap className="w-6 h-6 text-white" /></div><div><span className="text-sm font-medium">Study Navigator <span className="text-gray-400 font-normal">· Forschungsprototyp</span></span>{contextProfile && <div className="mt-1 text-xs text-gray-500"><InfoPopover label="Studieninformationen" title={`Studienbeginn ${contextProfile.startTerm} · ${data?.spo_version || 'SPO anhand des Studienbeginns'}`} trigger={<>{contextProfile.program.replace(' (B.Sc.)','')} · Start {contextProfile.startTerm}<Info size={12}/></>}><div className="space-y-3"><p className="font-medium">Dein Studienplan</p><p>{data?.spo_version || 'Die Studienordnung wird anhand deines Studienbeginns zugeordnet.'}</p><p className="text-gray-500">Die Ergebnisse werden mit den Anforderungen dieser SPO abgeglichen. Ein fehlender Nachweis bedeutet noch keinen Fehlversuch. Einplanen ersetzt keine Anmeldung.</p>{data?.semester_data_configured===false && <p>Semesterangebote werden für diese SPO noch eingerichtet.</p>}{data?.import_report?.warnings?.map(w=><p key={w} className="text-amber-800">{w}</p>)}</div></InfoPopover></div>}</div></div>
           <div className="flex items-center gap-2 mr-auto">
             <div className="min-w-0 max-w-64">
