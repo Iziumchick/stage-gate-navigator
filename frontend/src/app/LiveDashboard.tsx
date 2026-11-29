@@ -20,7 +20,7 @@ const milestoneGroups = [
 ];
 export const canPlanModule = (m:DashboardModule) => m.status !== 'passed' && (m.planning ? m.planning.status === 'available' : openRepeats(m).length ? openRepeats(m).some(r=>r.attempt<=2) : m.admission?.status === 'available' && (m.semester_offered !== false || !!m.details?.aw_components?.length));
 function Panel({ title, icon, children, indicator, dropHandlers }: { dropHandlers?:{onDragOver:DragEventHandler<HTMLElement>;onDrop:DragEventHandler<HTMLElement>}; title: string; icon: ReactNode; children: ReactNode; indicator?:ReactNode }) {
-  return <section aria-label={dropHandlers?'Module in aktuelles Semester ziehen':undefined} {...dropHandlers} className="bg-white rounded-xl border border-gray-200 p-4 min-w-0"><div className="flex shrink-0 items-center gap-2 mb-4"><h2 className="text-lg flex items-center gap-2">{icon}{title}</h2><div className="ml-auto">{indicator}</div></div>{children}</section>;
+  return <section aria-label={dropHandlers?'Module in aktuelles Semester ziehen':undefined} {...dropHandlers} className="bg-white rounded-xl border border-gray-200 p-4 min-w-0"><div className="flex h-8 shrink-0 items-center gap-2 mb-2"><h2 className="text-lg flex items-center gap-2">{icon}{title}</h2><div className="ml-auto">{indicator}</div></div>{children}</section>;
 }
 function NextSteps({children}:{children:ReactNode}) {
   const messages=Children.toArray(children);
