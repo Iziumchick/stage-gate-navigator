@@ -14,9 +14,9 @@
 }
 @layer components {
   .action-button { @apply inline-flex items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm hover:brightness-95; }
-  .dashboard-header .action-button { @apply px-3.5 py-2.5 text-base; }
-  .dashboard-header .action-button svg { width: 20px; height: 20px; }
-  .dashboard-header .form-input { @apply py-3 text-base; }
+  .dashboard-header .action-button { @apply px-3 py-2.5 text-[15px] leading-6; }
+  .dashboard-header .action-button svg { width: 18px; height: 18px; }
+  .dashboard-header .form-input { @apply py-3 text-[15px] leading-6; }
 }
 
 progress { appearance: none; border: 0; border-radius: 9999px; overflow: hidden; background: #e5e7eb; }
