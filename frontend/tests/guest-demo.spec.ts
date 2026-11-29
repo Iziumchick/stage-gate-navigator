@@ -69,7 +69,7 @@ test('leaving the demo returns to a real account without transferring a scenario
   await page.route('**/api/imports',r => r.fulfill({json:[]}));
   await page.goto('/?demo=thesis');
   await expect(page.getByTestId('official-credits')).toBeVisible();
-  await page.getByRole('link',{name:'Eigene Leistungen',exact:true}).click();
+  await page.getByRole('link',{name:'Zur Anmeldung',exact:true}).click();
   await expect(page.getByTestId('personal-report-owner')).toContainText('Sergii');
   await expect(page.getByRole('heading',{name:'Füge dein Studium hinzu',exact:true})).toBeVisible();
   await expect(page.locator('#import-select option[value^="example:"]')).toHaveCount(0);
