@@ -2,3 +2,8 @@
 /docs/sources/** -text -whitespace
 /backend/tests/fixtures/** -text -whitespace
 *.pdf binary
+
+# Local upload samples outside the automated test suite.
+/bad.txt export-ignore
+/empty.pdf export-ignore
+/fake.pdf export-ignore

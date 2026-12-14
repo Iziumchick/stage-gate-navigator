@@ -3,6 +3,33 @@ from app.services.dashboard_service import build_dashboard
 from app.services.student_examples import SCENARIOS, SCENARIO_START_TERMS, student_example
 
 class StudentPlanningTests(unittest.TestCase):
+    def test_practice_threshold_matches_edition_in_plan_and_progress(self):
+        from app.services.student_planning import apply_milestone_planning
+        from app.services.student_progress import apply_progress_gates
+
+        demo = student_example('practice', 'SoSe 2021', 'WiSe 2026/27')
+        stages = {stage['id']: stage for stage in demo['stages']}
+        modules = self.modules(demo)
+        earned = sum(m['credited_ects'] for m in modules.values())
+        for minimum, expected in [(earned + 1, 'blocked'), (earned, 'available')]:
+            with self.subTest(minimum=minimum):
+                edition = {'id': 'test', 'label': 'Test-SPO', 'rules': {
+                    'practical': {'minimum_ects': minimum},
+                    'third_stage': {'minimum_ects': 100},
+                }}
+                apply_milestone_planning(stages, edition)
+                progress = apply_progress_gates(stages, edition)
+                gate = next(g for g in progress['gates'] if g['id'] == 'practice')
+                self.assertEqual(gate['minimum_ects'], minimum)
+                access = stages['praxissemester']['access']
+                self.assertEqual(access['status'], expected)
+                self.assertIn(f'ab {minimum:g} ECTS', access['reason'])
+                for key in ('wi.req.praktikum', 'wi.req.praxisseminar'):
+                    plan = modules[key]['planning']
+                    self.assertEqual(plan['status'], expected)
+                    if expected == 'blocked':
+                        self.assertIn(f'{minimum:g} ECTS', plan['reason'])
+
     def modules(self,d):
         return {m['id']:m for s in d['stages'] for m in s['modules']}
 

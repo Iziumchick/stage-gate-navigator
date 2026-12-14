@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ModuleDetails } from '../ModuleDetails';
-import { Check, RotateCw, Lock, Clock } from 'lucide-react';
+import { Check, RotateCw, Lock } from 'lucide-react';
 
 interface Module {
   name: string;

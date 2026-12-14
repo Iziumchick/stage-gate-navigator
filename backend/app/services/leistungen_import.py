@@ -1,4 +1,4 @@
-"""HISinOne Leistungen PDF adapter. Outcomes and attempts are separate evidence."""
+"""HISinOne-Import mit getrennten Modulabschlüssen und Prüfungsversuchen."""
 import copy
 import json
 import re
@@ -26,6 +26,11 @@ def numeric(value):
 
 
 def read_rows(data):
+    """Liest Tabellenzeilen, PO und Warnungen aus den PDF-Bytes.
+
+    Die Position der Zahlenspalten ordnet mehrzeilige Einträge zu. Bei
+    unvollständigen Daten signalisiert ExportError einen nötigen Neudruck.
+    """
     """Locate column headings and read by position, retaining page-spanning rows."""
     pages=[]; columns=None; offset=0; warnings=[]; root_po=None
     with pymupdf.open(stream=data, filetype='pdf') as doc:
@@ -129,6 +134,11 @@ TITLE_ALIASES={
 }
 
 def groups_from_rows(rows):
+    """Gruppiert Versuche und prüft die ECTS-Summe gegen das Gesamtkonto.
+
+    Liefert Modulgruppen, Summen und Warnungen. Nicht auflösbare Abweichungen
+    führen zu ExportError, damit keine Teilsumme als Studienstand erscheint.
+    """
     groups=[]; current=None; totals=None; seen=set(); warnings=[]
     for row in rows:
         code=row['code']
@@ -193,6 +203,11 @@ def groups_from_rows(rows):
 
 
 def parse_leistungen(data):
+    """Erstellt aus PDF-Bytes den strukturierten Import samt Prüfbericht.
+
+    Gibt ExportError an die aufrufende Schicht weiter. Der Rückgabewert
+    enthält keine PDF-Bytes.
+    """
     rows,po,warnings=read_rows(data)
     groups,totals,group_warnings=groups_from_rows(rows)
     attempts=[a for g in groups for a in g['attempts']]

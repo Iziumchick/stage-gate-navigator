@@ -1,4 +1,4 @@
-import { User, GraduationCap, Calendar } from 'lucide-react';
+import { GraduationCap, Calendar } from 'lucide-react';
 
 export function Header() {
   return (

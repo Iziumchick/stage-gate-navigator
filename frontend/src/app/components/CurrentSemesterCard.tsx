@@ -8,7 +8,7 @@ const modules = stages.flatMap(stage => stage.modules);
 const keyFor = (code: string) => `stage-gate.demo-module:${code}`;
 
 export function CurrentSemesterCard() {
-  const [revision, setRevision] = useState(0);
+  const [, setRevision] = useState(0);
   const [selected, setSelected] = useState<typeof modules[number] | null>(null);
   useEffect(() => {
     const refresh = () => setRevision(value => value + 1);
