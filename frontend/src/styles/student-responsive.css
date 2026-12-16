@@ -1,0 +1,115 @@
+/* Keep the original three-column layout at its design width and above. */
+.mobile-demo, .study-links, .stage-picker, .plan-link { display: none; }
+
+@media (width < 1280px) {
+  .student-shell { overflow-wrap: anywhere; }
+  .student-shell :is(input, select, textarea) { min-width: 0; max-width: 100%; font-size: 16px; }
+  .student-shell :is(header, main, footer) { padding-inline: 1rem; }
+  .student-shell footer nav { flex-wrap: wrap; justify-content: center; margin: .5rem 0; }
+  .student-shell .dashboard-header { padding: 0; }
+  .student-shell .dashboard-header > div {
+    padding: 1rem;
+    gap: .75rem;
+    flex-wrap: wrap;
+  }
+  .student-shell .dashboard-header > div > div { flex-wrap: wrap; max-width: 100%; }
+  .student-shell .dashboard-header .action-button { font-size: .875rem; padding: .5rem .75rem; min-height: 44px; }
+  .student-shell header details > div {
+    position: fixed;
+    inset: 12vh 1rem auto;
+    margin: auto;
+    width: min(28rem, 100% - 2rem);
+    max-height: 75dvh;
+    overflow: auto;
+  }
+  .student-shell [role="tooltip"] { max-width: calc(100vw - 5rem); }
+  .student-shell dialog { max-width: calc(100% - 1.25rem); padding: 1.125rem; }
+  .student-shell dialog h2 { font-size: 1.25rem; line-height: 1.3; }
+  .student-shell dialog .flex { flex-wrap: wrap; }
+  .student-shell dialog .flex > div { min-width: 0; }
+  .student-shell dialog > .flex:first-child { flex-wrap: nowrap; }
+  .study-setup { padding-block: 1.25rem; }
+  .study-setup > section { padding: 1rem; }
+  .study-setup form { gap: 1.25rem; }
+  .study-setup form > div { min-width: 0; }
+  .study-overview { padding-top: 0; }
+  .study-links, .stage-picker {
+    display: flex;
+    background: white;
+    padding: 4px;
+    border-radius: .75rem;
+    margin-block: .75rem;
+    box-shadow: 0 1px 4px #0f172a15;
+    font-size: .875rem;
+    font-weight: 500;
+    color: #155dfc;
+  }
+  .study-links { position: sticky; top: 0; z-index: 20; }
+  .study-links a, .stage-picker button {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 42px;
+    border-radius: .5rem;
+  }
+  .stage-picker button[aria-pressed=true] { background: #155dfc; color: white; }
+  .study-links a:active { background: #eff6ff; }
+  .study-panels > section, .stage-picker { scroll-margin-top: 3.75rem; }
+  .study-panels { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  #study-hints { grid-column: 1/-1; }
+  .study-stages { grid-template-columns: minmax(0,1fr); }
+  .study-stages > [data-active=false] { display: none; }
+  .study-stages > section > .grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .study-legend { flex-wrap: wrap; gap: .5rem 1rem; margin-block: 1rem; }
+  .study-overview details > .grid-cols-3 { grid-template-columns: 1fr; }
+  .study-overview [data-planned-module] > button.absolute {
+    top: 0; right: 0; padding: .65rem;
+  }
+  .study-overview [data-planned-module] .truncate { white-space: normal; }
+  .entry main { gap: 2rem; padding-block: 2rem; }
+  .entry h1 { font-size: 2.25rem; }
+}
+
+@media (width < 850px) {
+  .entry header { padding-block: .875rem; }
+  .entry main { grid-template-columns: minmax(0,1fr); max-width: 492px; padding-block: 1rem; gap: 1rem; }
+  .entry main > section:last-child { padding: 1.125rem; }
+  .entry .intro > span, .entry .desktop-demo { display: none; }
+  .entry h1 { font-size: 1.6rem; margin: 0 0 .4rem; }
+  .entry .intro p { font-size: .925rem; line-height: 1.45; }
+  .entry .mobile-demo { display: flex; padding: .8rem; margin-top: .875rem; background: #155dfc; color: white; }
+  .student-shell header .text-gray-400 { font-size: .8rem; }
+  .student-shell header .bg-blue-600.rounded-lg { flex-shrink: 0; width: 40px; height: 40px; }
+  .student-shell .dashboard-header > div > div { width: 100%; flex: auto; gap: .5rem; }
+  .student-shell .dashboard-header > div > div:last-child { justify-content: space-between; }
+  .guest .dashboard-header .space-y-1 > div:last-child { flex-wrap: wrap; gap: .25rem .75rem; }
+  .guest .dashboard-header .action-button { flex: 1; padding-inline: .25rem; }
+  .guest .dashboard-header button.action-button { flex: 1.4; }
+  .personal .dashboard-header .mr-auto > div { max-width: none; width: 100%; }
+  .personal .dashboard-header .mr-auto > button.bg-blue-600 { flex: 1; }
+  .student-shell .wide-only { display: none; }
+  .study-overview .plan-link { display: inline; }
+  .study-setup form, .study-setup > .grid, .study-panels { grid-template-columns: minmax(0,1fr); }
+  .study-stages > section > .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .study-panels, .study-stages { gap: .75rem; }
+  #study-semester > .min-h-32 { min-height: 0; }
+  .study-overview button[draggable] .lucide-grip-vertical { display: none; }
+  .study-overview [draggable] svg { flex-shrink: 0; }
+  .study-overview .study-card > span:last-child {
+    flex-direction: column; align-items: flex-start; gap: .125rem;
+  }
+  .study-overview .study-card > span:last-child > span { text-align: left; font-size: .75rem; }
+}
+
+@media (width < 540px) {
+  .student-shell dialog :is(.grid-cols-2,.grid-cols-3) { grid-template-columns: minmax(0,1fr); }
+  .student-shell dialog dl.grid-cols-3 { grid-template-columns: 1fr 1fr; }
+  .student-shell dialog dl.grid-cols-3 > :last-child { grid-column: 1/-1; }
+  .student-shell :is(main,footer) { padding-inline: .75rem; }
+  .study-panels > section, .study-stages > section { padding: .75rem; }
+  .study-overview button[draggable] { padding: .5rem; }
+  .study-links, .stage-picker { font-size: .8125rem; }
+  .study-panels .h-8 { height: auto; flex-wrap: wrap; }
+  .study-panels dl { gap: .5rem; }
+  .study-panels dd { font-size: 1.25rem; }
+}

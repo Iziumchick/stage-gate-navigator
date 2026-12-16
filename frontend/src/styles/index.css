@@ -3,6 +3,7 @@
 @import 'tw-animate-css';
 @import './default_theme.css';
 @import './globals.css';
+@import './student-responsive.css';
 
 @layer base {
   button, select, summary { cursor: pointer; }
@@ -27,4 +28,23 @@ progress::-moz-progress-bar { background: #22c55e; border-radius: 9999px; }
 @layer components {
   .form-input { @apply block w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-blue-500; }
   .primary-button { @apply inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm text-white hover:bg-blue-700; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.module-details[open] {
+    animation: module-enter 190ms cubic-bezier(.2, .8, .2, 1);
+  }
+  dialog.module-details[open]::backdrop {
+    animation: module-dim 160ms ease-out;
+  }
+}
+
+@keyframes module-enter {
+  from { opacity: 0; transform: translateY(8px) scale(.99); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes module-dim {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

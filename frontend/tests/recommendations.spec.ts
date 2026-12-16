@@ -91,3 +91,23 @@ test('practice preparation disappears once planned; an unplanned counterpart is 
  main.completion_pending=true;
  expect(studyRecommendations(data,[{moduleId:seminar.id}],2,'WiSe 2026/27').some(h=>h.id.startsWith('finish:')||h.id==='practice-ready')).toBe(false);
 });
+
+test('FWPM places get one conditional reminder regardless of the course season',()=>{
+ const elective=(slot:number,extra={})=>m('wi.req.fwpm'+slot,5,{
+  requires_course_selection:true,course_options:[{id:'course',details:{offered_in:'Wintersemester'}}],...extra,
+ });
+ const first=elective(1),second=elective(2),third=elective(3);
+ const data=d([first,second,third,m('OS',5,{details:{offered_in:'Wintersemester'}})]);
+ for(const term of ['WiSe 2026/27','SoSe 2027']){
+  const hints=studyRecommendations(data,[],0,term);
+  expect(hints.filter(h=>h.id==='fwpm-place')).toHaveLength(1);
+  expect(hints.find(h=>h.id==='fwpm-place')?.moduleId).toBeUndefined();
+  expect(hints.filter(h=>h.id.startsWith('season:')).map(h=>h.id)).toEqual(term.startsWith('WiSe')?['season:OS']:[]);
+ }
+ const choices=[first,second,third].map((mod,i)=>({moduleId:mod.id,courseId:String(i)}));
+ expect(studyRecommendations(data,choices.slice(0,2),10,'WiSe 2026/27').find(h=>h.id==='fwpm-place')?.moduleId).toBe(third.id);
+ expect(studyRecommendations(data,choices,15,'WiSe 2026/27').some(h=>h.id==='fwpm-place')).toBe(false);
+ for(const extra of [{status:'passed'},{status:'failed'},{admission:{status:'blocked'}},{course_options:[]},{semester_offered:false}]){
+  expect(studyRecommendations(d([elective(1,extra)]),[],0,'WiSe 2026/27').some(h=>h.id==='fwpm-place')).toBe(false);
+ }
+});

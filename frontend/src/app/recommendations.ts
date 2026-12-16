@@ -4,7 +4,10 @@ export type PlannedChoice={moduleId:string;partId?:string;courseId?:string};
 export type StudyHint={id:string;title:string;text:string;tone:'warning'|'info'|'success';moduleId?:string;priority:number};
 const isRepeat=(m:DashboardModule)=>m.status==='failed'||(m.open_exam_count||0)>0||openRepeats(m).length>0;
 const norm=(s:string)=>s.normalize('NFKC').toLocaleLowerCase('de').replace(/^\d+(?:\.\d+)*\s*/,'').replace(/[^\p{L}\p{N}]/gu,'');
+const isFwpm = (m:DashboardModule) => /^wi\.req\.fwpm[123]$/.test(m.id);
 export function offeringSeason(m:DashboardModule):'both'|'winter'|'summer'|undefined {
+ // A course's frequency does not describe the elective slot or guarantee another place.
+ if(isFwpm(m))return undefined;
  const labels=[m.details?.offered_in,...(m.course_options||[]).map(c=>c.details?.offered_in)].filter(Boolean) as string[];
  const seasons=labels.map(value=>{const v=value.toLowerCase();if(/unregel|irregular/.test(v))return undefined;const w=/winter|wise/.test(v),s=/sommer|sose/.test(v);return w&&s||/jedes semester|every semester/.test(v)?'both':w?'winter':s?'summer':undefined;});
  const known=[...new Set(seasons.filter(Boolean))];
@@ -73,7 +76,14 @@ export function studyRecommendations(data:DashboardData,choices:PlannedChoice[],
    }
   }
  }
- for(const m of modules.filter(m=>eligible(m)&&!planned.has(m.id)&&!isRepeat(m))){
+ const available=modules.filter(m=>eligible(m)&&!planned.has(m.id)&&!isRepeat(m));
+ const electives=available.filter(m=>isFwpm(m)&&m.course_options?.length);
+ if(electives.length){
+  add({id:'fwpm-place',title:'Platz im Wahlpflichtkurs erhalten?',
+   text:'Wenn du einen Platz bekommen hast, füge den Kurs beim passenden FWPM zu deinem Semesterplan hinzu.',
+   tone:'info',priority:36,moduleId:electives.length===1?electives[0].id:undefined});
+ }
+ for(const m of available){
   const season=offeringSeason(m);
   if(season!==(term.startsWith('WiSe')?'winter':'summer'))continue;
   add({id:`season:${m.id}`,title:`Saisonales Angebot: ${m.short_title}`,text:`${m.short_title} wird regulär nur im ${season==='winter'?'Wintersemester':'Sommersemester'} angeboten. ${load>=30||!knownLoad?'Bei diesem Umfang könnte es sinnvoll sein, das saisonale Angebot gegen die bereits gewählten Module abzuwägen.':'Vielleicht passt es noch in deinen Plan für dieses Semester.'} Die nächste reguläre Angebotsphase wäre voraussichtlich in einem Jahr.`,tone:'info',priority:35,moduleId:m.id});

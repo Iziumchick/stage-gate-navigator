@@ -49,7 +49,7 @@ export function GuestDemo() {
     name: 'Demobeispiel', program: 'Wirtschaftsinformatik (B.Sc.)',
     startTerm: data.example_start_term!, referenceTerm: data.example_term,
   } : null;
-  return <div className="min-h-screen min-w-[1280px] bg-gray-50">
+  return <div className="min-h-screen student-shell guest bg-gray-50">
     <header className="dashboard-header bg-white border-b border-gray-200">
       <div className="max-w-[1920px] mx-auto px-8 py-6 flex items-center justify-between gap-8">
         <div className="space-y-1"><Brand large/><div className="flex items-center gap-3 text-[13px] leading-5 text-gray-500"><InfoPopover label="Demonstrationshinweis" trigger={<span className="text-blue-700">Demoversion · Info</span>}><p>Ergebnisse, Stundenplan und Kursbeschreibungen sind fiktive Beispiele. Namen und Zuständigkeiten sind Platzhalter. Keine persönlichen Leistungsdaten. Deine Änderungen bleiben nur in diesem Browser.</p></InfoPopover>{profile&&<InfoPopover label="Studieninformationen" trigger={<span>Start {profile.startTerm} · {profile.referenceTerm}</span>}><p>{data?.spo_version}</p><p>Die SPO gehört zum Beispiel; dein persönliches Studienprofil wird nicht verändert.</p></InfoPopover>}</div></div>
