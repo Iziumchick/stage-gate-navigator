@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.services.security import rate_limit
 from app.services.privacy import accept,VERSION
-from app.services import institutional_email
+from app.services import institutional_email, review_access
 from app.models import User, LoginSession,EmailVerification,utcnow
 from app.services.auth_service import COOKIE, current_user, hash_password, verify_password, public_user
 
@@ -61,6 +61,8 @@ class VerificationCode(VerificationTicket):
 
 
 def check_domain(email,role='student'):
+    if review_access.active() and not review_access.invited(email):
+        raise HTTPException(403,'Nur für eingeladene Prüfende.')
     if institutional_email.required() and not institutional_email.account_allowed(email,role):
         raise HTTPException(403,'Bitte eine Adresse mit @st.oth-regensburg.de oder @oth-regensburg.de verwenden.')
 
@@ -110,7 +112,7 @@ def begin_verification(request,db,email,user_id=None,pending=None):
 
 @router.get('/options')
 def options():
-    return {'institutional_email_required':institutional_email.required(),'allowed_email_domains':list(institutional_email.ALLOWED_DOMAINS)}
+    return {**({'review':True} if review_access.active() else {}),'institutional_email_required':institutional_email.required(),'allowed_email_domains':list(institutional_email.ALLOWED_DOMAINS)}
 
 
 def start_session(user: User, db: Session, response: Response):
@@ -183,6 +185,8 @@ def verify_email(value:VerificationCode,request:Request,response:Response,db:Ses
         user=User(id=secrets.randbelow(2**52-1)+1,email=email,name=pending['name'],password_hash=pending['password_hash'],role='student',privacy_version=pending['privacy_version'],privacy_accepted_at=datetime.fromisoformat(pending['privacy_accepted_at']))
         db.add(user)
     user.email_verified_at=utcnow()
+    if user_id is None and review_access.reviewer(user):
+        review_access.seed_profile(db,user)
     try:db.flush()
     except IntegrityError:
         db.rollback();raise HTTPException(409,'Das Konto wurde inzwischen angelegt. Bitte anmelden.') from None

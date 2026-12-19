@@ -36,6 +36,9 @@ def configured_admin(email):
 
 
 def account_allowed(email,role):
+    from app.services import review_access
+    if review_access.active():
+        return role == 'student' and review_access.invited(email)
     # The exception is for an existing, explicitly provisioned admin only.
     # It never permits external registration or grants a role from an email.
     return allowed(email) or (role=='admin' and configured_admin(email))

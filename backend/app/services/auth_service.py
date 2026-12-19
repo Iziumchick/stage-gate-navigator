@@ -11,7 +11,9 @@ from sqlalchemy.orm import Session
 from app.db import get_db, SessionLocal
 from app.models import LoginSession, User, UserImport, utcnow
 
-COOKIE = 'study_session'
+from app.services import review_access
+
+COOKIE = 'review_session' if review_access.active() else 'study_session'
 
 
 def hash_password(password: str) -> str:
@@ -31,7 +33,7 @@ def verify_password(password: str, value: str) -> bool:
 
 
 def public_user(user: User) -> dict:
-    return {'id': user.id, 'email': user.email, 'name': user.name, 'role': user.role,'privacy_version':user.privacy_version,'email_verified':user.email_verified_at is not None}
+    return {**({'review': True} if review_access.reviewer(user) else {}), 'id': user.id, 'email': user.email, 'name': user.name, 'role': user.role,'privacy_version':user.privacy_version,'email_verified':user.email_verified_at is not None}
 
 
 def current_user(request: Request, db: Session = Depends(get_db)) -> User:
@@ -54,7 +56,7 @@ def institutional_access(request:Request,db:Session=Depends(get_db)):
 
 
 def require_admin(user: User = Depends(current_user)) -> User:
-    if user.role != 'admin':
+    if user.role != 'admin' and not review_access.reviewer(user):
         raise HTTPException(403, 'Nur für Administratoren.')
     return user
 

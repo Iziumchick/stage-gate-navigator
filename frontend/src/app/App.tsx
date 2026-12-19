@@ -60,11 +60,27 @@ function AuthenticatedApp() {
   if (error) return <div className="p-10"><p role="alert">{error}</p><button className="action-button mt-4" onClick={() => setAttempt(value => value + 1)}>Erneut versuchen</button></div>;
   if (!user) return <LoginPage onContinue={setUser} />;
   if (user.role === 'admin') return <><CatalogEditor onLogout={() => void logout()} /><ResearchFooter/></>;
+  if (user.review) return <ReviewWorkspace key={user.id} user={user} onLogout={() => void logout()} onUserChanged={setUser} onDeleted={()=>setUser(null)}/>;
   return <DashboardWorkspace key={user.id} user={user} name={user.name} onUserChanged={setUser} onDeleted={()=>setUser(null)} onLogout={() => void logout()} />;
+}
+function ReviewWorkspace(props: Omit<Parameters<typeof DashboardWorkspace>[0], 'name'>) {
+  const [admin, setAdmin] = useState(false);
+  return <>
+    <nav aria-label="Prüfumgebung" className="flex flex-wrap items-center justify-center gap-3 bg-blue-950 text-white p-3 text-sm">
+      <strong>Prüfumgebung</strong>
+      <span>Nur Testdaten verwenden. Der Testkatalog ist für alle Prüfenden sichtbar.</span>
+      <button type="button" className="rounded-md bg-white text-blue-950 px-3 py-2" onClick={()=>setAdmin(!admin)}>
+        {admin ? 'Zur Studienansicht' : 'Zur Administration'}
+      </button>
+    </nav>
+    {admin ? <><CatalogEditor onLogout={props.onLogout}/><ResearchFooter/></> : <DashboardWorkspace {...props} name={props.user.name}/>}
+  </>;
 }
 function DashboardWorkspace({ user, name, onLogout,onUserChanged,onDeleted }: { user: AuthUser; name: string; onLogout: () => void;onUserChanged:(user:AuthUser)=>void;onDeleted:()=>void }) {
   const profileKey = `stage-gate.profile:${user.id}`;
-  const [profile, setProfile] = useState<StudyProfile | null>(() => readProfile(profileKey));
+  const [profile, setProfile] = useState<StudyProfile | null>(() => readProfile(profileKey) ?? (user.review ? {
+    name, program:'Wirtschaftsinformatik (B.Sc.)', startTerm:'WiSe 2024/25', referenceTerm:currentSemester()
+  } : null));
   const [dataOpen,setDataOpen]=useState(false);
   const [pendingUpload,setPendingUpload]=useState<{file:File;profile?:StudyProfile}|null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
