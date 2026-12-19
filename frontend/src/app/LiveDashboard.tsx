@@ -19,19 +19,19 @@ function PlannedCredits({value}: {value: number}) {
   const label = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
-    const delta = value - previous.current;
+    const changed = value !== previous.current;
     previous.current = value;
-    if (!delta || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!changed || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     // Keep the actual total visible instead of counting through fictitious values.
-    const animation = label.current?.animate([
-      {transform: `translateY(${Math.sign(delta) * 6}px)`, opacity: 0.55},
-      {transform: 'translateY(0)', opacity: 1},
-    ], {duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)'});
+    const animation = label.current?.animate(
+      {opacity: [0.8, 1]},
+      {duration: 450, easing: 'ease-in-out'},
+    );
     return () => animation?.cancel();
   }, [value]);
 
-  return <span ref={label} className="inline-block tabular-nums">{number(value)}</span>;
+  return <span ref={label} className="inline-block min-w-[2ch] text-right tabular-nums">{number(value)}</span>;
 }
 
 const milestoneGroups = [
